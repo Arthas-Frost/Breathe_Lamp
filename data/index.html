@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>起名困难灯</title>
+</head>
+<body>
+  <h2>起名困难灯</h2>
+  <button onclick="send('on')">开</button>
+  <button onclick="send('off')">关</button>
+  <button onclick="send('blink')">闪烁</button>
+  <button onclick="send('breathe')">呼吸</button>
+  <br><br>
+  <input type="range" min="0" max="255" onchange="setBrightness(this.value)">
+  <p id="status"></p>
+  <script>
+    const ws = new WebSocket("ws://" + location.hostname + ":81");
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.evt === "status") {
+        document.getElementById("status").innerText =
+          `模式: ${data.mode}, 亮度: ${data.brightness}, RSSI: ${data.rssi}`;
+      }
+    };
+    function send(mode) {
+      ws.send(JSON.stringify({cmd:"set_mode",mode}));	
+    }
+    function setBrightness(duty) {
+      ws.send(JSON.stringify({cmd:"set_brightness",duty}));
+    }
+  </script>
+</body>
+</html>
